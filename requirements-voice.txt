@@ -1,0 +1,6 @@
+coqui-tts[codec]
+torch
+torchaudio
+playsound==1.2.2
+imageio-ffmpeg
+six>=1.16

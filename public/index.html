@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f5">
+  <title>Tony AI — Research desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/voice.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Tony AI home"><span class="brand-mark">t<span>•</span></span><span>tony<span class="brand-light">.ai</span></span></a>
+      <button class="new-chat" id="newChat"><span>＋</span> New conversation <kbd>⌘ K</kbd></button>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active"><span class="nav-icon">◉</span> Research desk</button>
+      <button class="nav-item" id="documentsNav"><span class="nav-icon">▤</span> Documents <span class="side-count" id="fileCount">0</span></button>
+      <div class="folder-heading"><div class="side-label">CHATS</div></div>
+      <div id="chatList" class="folder-list chat-list"></div>
+      <div class="folder-heading"><div class="side-label">PROJECTS</div><button id="manageProjects" class="manage-apps" type="button" aria-label="Manage projects">+</button></div>
+      <div id="projectList" class="folder-list"></div>
+      <div class="apps-heading"><div class="side-label sources-label">YOUR APPS & SITES</div><button id="manageApps" class="manage-apps" type="button" aria-label="Choose apps and sites">+</button></div>
+      <div id="sourceList" class="source-list"></div>
+      <div class="sidebar-bottom"><div class="local-note"><span class="lock">⌑</span><span>Private by design<br><small>Chats saved on this laptop</small></span></div>
+        <button class="profile" id="settingsOpen"><span class="avatar">T</span><span>Tony AI<small>Personal workspace</small></span><span class="dots">···</span></button>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="crumb">Workspace <span>/</span> <b>Research desk</b></div><div class="top-actions"><button class="voice-launch" id="voiceOpen" type="button"><span>◉</span> Voice</button><span class="secure"><i></i> Private session</span><button class="icon-button theme-toggle" id="themeToggle" title="Switch to dark mode" aria-label="Switch to dark mode">☾</button><button class="icon-button" id="settingsButton" title="Settings" aria-label="Settings">⚙</button></div></header>
+      <section class="welcome" id="welcome">
+        <div class="eyebrow"><span class="sparkle">✳</span> YOUR AI RESEARCH ASSISTANT</div>
+        <h1>Good thinking starts<br>with a <em>better question.</em></h1>
+        <p class="welcome-sub">Search the web, make sense of your documents, and connect the dots.</p>
+        <div class="prompt-grid">
+          <button class="prompt-card" data-prompt="Search the web for the latest developments in renewable energy and summarize the key trends."><span class="card-icon mint">↗</span><span><b>Research anything</b><small>Find current answers with sources</small></span><span class="card-arrow">↗</span></button>
+          <button class="prompt-card" data-prompt="I’m attaching a document. Please summarize its key points, important dates, risks, and any open questions."><span class="card-icon lilac">▤</span><span><b>Understand a document</b><small>Summaries, insights, and key details</small></span><span class="card-arrow">↗</span></button>
+          <button class="prompt-card" data-prompt="I will provide updates or files from my apps. Summarize the changes, deadlines, and action items."><span class="card-icon peach">✳</span><span><b>Review app updates</b><small>Summarize updates you share with Tony</small></span><span class="card-arrow">↗</span></button>
+          <button class="prompt-card" data-prompt="Compare the claims and evidence in my attached documents. Highlight agreements, contradictions, and missing information."><span class="card-icon blue">⤧</span><span><b>Connect the dots</b><small>Compare ideas across your sources</small></span><span class="card-arrow">↗</span></button>
+        </div>
+      </section>
+      <section class="conversation hidden" id="conversation" aria-live="polite"></section>
+      <div class="composer-wrap">
+        <div id="activeProjectBar" class="project-context hidden"><span>Selected project:</span><strong id="activeProjectName"></strong><button id="clearProject" type="button" aria-label="Stop using project files">&#215;</button></div>
+        <div class="file-chips" id="fileChips"></div>
+        <form class="composer" id="chatForm">
+          <textarea id="prompt" rows="1" placeholder="Ask anything, or drop in a document…" aria-label="Message Tony AI"></textarea>
+          <div class="composer-tools"><div class="tool-left"><button type="button" id="attachButton" class="tool-button"><span>＋</span> Add files</button><input id="fileInput" type="file" multiple hidden accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.md,.html,.json,.rtf,application/pdf,text/plain,text/csv"><span class="tool-divider"></span><span class="tool-hint"><span class="globe">◎</span> Web search when available</span></div><button class="send-button" id="sendButton" type="submit" aria-label="Send message">↑</button></div>
+        </form>
+        <div class="composer-foot">Tony can make mistakes. Verify important information. <span>↗</span></div>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+    </main>
+  </div>
+  <dialog id="settingsDialog"><form method="dialog" class="settings-card"><div class="settings-head"><div><div class="eyebrow">PREFERENCES</div><h2>Your workspace</h2></div><button class="icon-button close-dialog" aria-label="Close">×</button></div><label for="provider">AI provider</label><select id="provider" class="provider-select"><option value="groq">Groq — free tier</option><option value="gemini">Google Gemini</option><option value="openai">OpenAI — paid API</option></select><label for="apiKey" id="apiKeyLabel">Gemini API key</label><p class="setting-help" id="providerHelp">Create a key in Google AI Studio. Free usage has rate limits and may be subject to Google’s data terms.</p><div class="key-row"><input id="apiKey" type="password" autocomplete="off" placeholder="Paste API key"><button type="button" id="toggleKey" class="show-key">Show</button></div><div class="connection-note"><span>ⓘ</span><span>AI provider keys are held for this browser session. Local XTTS voice generation runs on this laptop. Apps and sites need separate authorized connectors for Tony to read private data.</span></div><button class="save-settings" id="saveSettings" value="save">Done</button></form></dialog>
+  <dialog id="appsDialog"><form id="appsForm" class="settings-card"><div class="settings-head"><div><div class="eyebrow">PERSONALIZE</div><h2>Choose your apps</h2></div><button class="icon-button close-dialog" id="appsClose" type="button" aria-label="Close">×</button></div><p class="setting-help">Add sites you use, then ask Tony to “open [site name].” Shortcuts open sites; private data needs a separate sign-in. Gmail access is read-only and starts only after Google approval.</p><section class="gmail-connection" aria-labelledby="gmailTitle"><div><strong id="gmailTitle">Gmail</strong><p id="gmailStatus" class="setting-help">Checking connection…</p></div><div class="gmail-actions"><button id="gmailConnect" class="add-app-button" type="button">Connect Gmail (read-only)</button><button id="gmailDisconnect" class="remove-app hidden" type="button">Disconnect</button></div><p class="setting-help gmail-disclosure">When you explicitly ask about Gmail, up to 10 matching messages from the past 90 days are sent to your selected AI provider for the reply.</p></section><div id="appChoices" class="app-choices"></div><div class="add-app-row"><input id="appName" maxlength="40" placeholder="App or site name"><input id="appUrl" type="url" placeholder="https://example.com"><button id="addApp" type="button" class="add-app-button">Add</button></div><button class="save-settings" id="saveApps" type="button">Save my apps</button></form></dialog>
+  <dialog id="voiceDialog" class="voice-dialog"><div class="voice-panel"><button class="voice-close" id="voiceClose" type="button" aria-label="Close voice assistant">×</button><div class="voice-kicker">VOICE INTERFACE</div><h2>TONY</h2><div class="voice-reactor" id="voiceReactor" data-state="idle" aria-hidden="true"><i class="reactor-ring ring-one"></i><i class="reactor-ring ring-two"></i><i class="reactor-ring ring-three"></i><i class="reactor-ring ring-four"></i><span class="reactor-core">T<span>•</span></span></div><p class="voice-status" id="voiceStatus" aria-live="polite">Ready when you are.</p><p class="voice-transcript" id="voiceTranscript">Tap below and speak to Tony.</p><label class="wake-setting"><input id="wakeToggle" type="checkbox"><span><strong>Hands-free wake phrase</strong><small>While Tony is open, clap once and say “Daddy’s home.”</small></span></label><p class="wake-status" id="wakeStatus" aria-live="polite">Off. Tony does not listen while this is off.</p><label class="voice-choice-label" for="voiceSelect">Tony voice</label><select class="voice-select" id="voiceSelect" aria-label="Choose Tony voice"></select><p id="voiceSampleStatus" class="voice-caption">Checking uploaded voice sample?</p><button class="voice-start" id="voiceStart" type="button">Start conversation</button><div class="voice-caption">Wake mode uses your browser microphone and speech recognition. Keep this Tony page open; your browser may process recognized speech online.</div></div></dialog>
+  <dialog id="projectsDialog"><form class="settings-card" method="dialog"><div class="settings-head"><div><div class="eyebrow">YOUR WORKSPACE</div><h2>Projects</h2></div><button class="icon-button close-dialog" id="projectsClose" type="button" aria-label="Close projects">&#215;</button></div><p class="setting-help">Keep related files together. Each project can store many documents on this laptop.</p><div class="add-app-row project-create-row"><input id="projectName" maxlength="80" placeholder="New project name"><button id="createProject" type="button" class="add-app-button">Create</button></div><div id="projectChoices" class="project-choices"></div></form></dialog>
+  <dialog id="projectDetailDialog"><form class="settings-card" method="dialog"><div class="settings-head"><div><div class="eyebrow">PROJECT FOLDER</div><h2 id="projectDetailName">Project</h2></div><button class="icon-button close-dialog" id="projectDetailClose" type="button" aria-label="Close project">&#215;</button></div><p class="setting-help">Files are stored locally. Select Add to chat on a file to attach it to your next message.</p><button id="useProject" type="button" class="add-app-button project-use-button">Use this project</button><input id="projectFileInput" type="file" multiple hidden accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.log,.md,.html,.htm,.xml,.json,.rtf,.png,.jpg,.jpeg,.webp,.gif"><button id="uploadProjectFiles" type="button" class="add-app-button">Add files to project</button><div id="projectFiles" class="project-files"></div><button id="deleteProject" type="button" class="delete-project">Delete project</button></form></dialog>
+  <script src="/app.js" defer></script>
+</body>
+</html>

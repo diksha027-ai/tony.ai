@@ -1,0 +1,11 @@
+.env
+.env.*
+node_modules/
+.venv/
+.tts/
+voice-preview.mp3
+tony_sample.wav
+output.wav
+.DS_Store
+private/
+data/
