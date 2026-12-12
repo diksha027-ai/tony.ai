@@ -40,7 +40,7 @@ function setTheme(theme) {
   button.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
   button.setAttribute('aria-label', button.title);
 }
-setTheme(localStorage.getItem('tony-theme') || 'light');
+setTheme(localStorage.getItem('tony-theme') || 'dark');
 $('#themeToggle').addEventListener('click', () => {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   localStorage.setItem('tony-theme', next);
@@ -149,11 +149,43 @@ function requestedSiteName(text) {
   const match = text.trim().match(/^(?:please\s+)?(?:open|launch|visit|go to|navigate to)\s+(?:the\s+)?(.+?)[.!?]*$/i);
   return match?.[1]?.trim().toLowerCase() || '';
 }
+function requestedWebAction(text) {
+  const value = text.trim();
+  let match = value.match(/^(?:please\s+)?(?:search|look\s+up)\s+(?:wikipedia\s+for\s+)?(.+?)\s+(?:in|on)\s+wikipedia[.!?]*$/i)
+    || value.match(/^(?:please\s+)?(?:search|look\s+up)\s+wikipedia\s+for\s+(.+?)[.!?]*$/i);
+  if (match?.[1]) {
+    const query = match[1].trim();
+    return { name: 'Wikipedia', url: `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(query)}`, message: `Searching Wikipedia for “${query}”.` };
+  }
+
+  match = value.match(/^(?:please\s+)?(?:play|find|search\s+for)\s+(.+?)\s+(?:on|in)\s+spotify[.!?]*$/i);
+  if (match?.[1]) {
+    const query = match[1].trim();
+    return { name: 'Spotify', url: `https://open.spotify.com/search/${encodeURIComponent(query)}`, message: `Opening Spotify results for “${query}”. Choose a result and press play; Tony does not control playback or your Spotify account.` };
+  }
+
+  match = value.match(/^(?:please\s+)?(?:open|start)\s+(?:a\s+)?(?:whatsapp\s+)?(?:chat|conversation)\s+(?:with|for)\s+(.+?)[.!?]*$/i)
+    || value.match(/^(?:please\s+)?(?:open|start)\s+whatsapp\s+(?:chat|conversation)\s+(?:with|for)\s+(.+?)[.!?]*$/i);
+  if (match?.[1]) {
+    const target = match[1].trim();
+    const digits = target.replace(/[^\d]/g, '');
+    if (/^[+\d(][\d\s().+-]*$/.test(target) && digits.length >= 7 && digits.length <= 15) {
+      return { name: 'WhatsApp chat', url: `https://wa.me/${digits}`, message: `Opening the WhatsApp chat for ${target}. WhatsApp may ask you to sign in or confirm the chat.` };
+    }
+    return { name: 'WhatsApp Web', url: 'https://web.whatsapp.com/', message: `Opening WhatsApp Web. Find “${target}” in WhatsApp’s chat list or search. Tony cannot look up private contacts by name.` };
+  }
+  return null;
+}
 function findRequestedSite(text) {
   const requested = requestedSiteName(text).replace(/^www\./, '').replace(/\/$/, '');
   if (!requested) return null;
   const apps = storedApps().filter(app => app.enabled).map(app => ({ name: app.name, url: app.url }));
-  apps.push({ name: 'Gmail', url: 'https://mail.google.com/' });
+  apps.push(
+    { name: 'Gmail', url: 'https://mail.google.com/' },
+    { name: 'Spotify', url: 'https://open.spotify.com/' },
+    { name: 'Wikipedia', url: 'https://www.wikipedia.org/' },
+    { name: 'WhatsApp', url: 'https://web.whatsapp.com/' }
+  );
   const candidates = apps.map(app => {
     try {
       const url = new URL(app.url);
@@ -705,18 +737,19 @@ form.addEventListener('submit', async event => {
   if (busy) return;
   const text = promptBox.value.trim();
   if (!text && !attachedFiles.length) return;
+  const webAction = !attachedFiles.length ? requestedWebAction(text) : null;
   const requestedSite = !attachedFiles.length ? requestedSiteName(text) : '';
-  if (requestedSite) {
+  if (webAction || requestedSite) {
     welcome.classList.add('hidden');
     conversation.classList.remove('hidden');
     appendMessage('user', text);
     promptBox.value = '';
     resizePrompt();
-    const site = findRequestedSite(text);
+    const site = webAction || findRequestedSite(text);
     let responseText;
     let citations = [];
     if (site) {
-      responseText = `Opening ${site.name}.`;
+      responseText = webAction ? webAction.message : `Opening ${site.name}.`;
       citations = [{ title: `Open ${site.name}`, url: site.url }];
       const opened = window.open(site.url, '_blank');
       if (opened) opened.opener = null;

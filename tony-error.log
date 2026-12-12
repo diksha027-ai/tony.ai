@@ -1,0 +1,10 @@
+[12-12-2026  2:02:44.87] Starting Tony AI... 
+Port 3000 is busy; trying 3001…
+Tony AI ready at http://127.0.0.1:3000
+Tony AI ready at http://127.0.0.1:3001
+Tony local voice failed to start: DLL load failed while importing core: An Application Control policy has blocked this file.
+Tony local voice exited with code 1.
+^C[13-12-2026  0:11:42.53] Starting Tony AI... 
+Tony AI ready at http://127.0.0.1:3000
+Tony local voice failed to start: DLL load failed while importing core: An Application Control policy has blocked this file.
+Tony local voice exited with code 1.
